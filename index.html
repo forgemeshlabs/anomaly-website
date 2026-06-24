@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForgeMesh Anomaly Tracker — Sequence Anomaly Detection</title>
+<meta name="description" content="Multi-domain sequence anomaly detection powered by NASA-derived algorithms. Blockchain, aviation, and creator signal intelligence via x402 micropayments.">
+<meta name="author" content="ForgeMesh Labs">
+<meta name="keywords" content="anomaly detection,sequence mining,blockchain analytics,aviation squawk,creator signals,x402,MCP,agent commerce,NASA algorithms">
+<meta property="og:title" content="ForgeMesh Anomaly Tracker">
+<meta property="og:description" content="Not your average data. Sequence anomaly detection across blockchain, aviation, and creator ecosystems.">
+<meta property="og:url" content="https://anomaly.forgemesh.io">
+<meta property="og:type" content="website">
+<link rel="icon" href="https://anomaly.forgemesh.io/favicon.ico">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+@keyframes glitch{0%{text-shadow:2px 0 #ff00de,-2px 0 #00fff7}25%{text-shadow:-2px -1px #ff00de,2px 1px #00fff7}50%{text-shadow:1px 2px #ff00de,-1px -2px #00fff7}75%{text-shadow:-1px 0 #00fff7,1px 0 #ff00de}100%{text-shadow:2px 0 #ff00de,-2px 0 #00fff7}}
+@keyframes pulse-glow{0%,100%{filter:brightness(1) drop-shadow(0 0 8px currentColor)}50%{filter:brightness(1.3) drop-shadow(0 0 20px currentColor)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes scan-line{0%{top:-10%}100%{top:110%}}
+@keyframes color-cycle{0%{color:#ff00de}16%{color:#ff6b00}33%{color:#ffe600}50%{color:#00ff88}66%{color:#00d4ff}83%{color:#a855f7}100%{color:#ff00de}}
+@keyframes border-dance{0%{border-color:#ff00de}25%{border-color:#00fff7}50%{border-color:#ffe600}75%{border-color:#00ff88}100%{border-color:#ff00de}}
+@keyframes bg-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.85}52%{opacity:1}80%{opacity:.9}82%{opacity:1}}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:'Courier New',monospace;
+  background:#0a0a0f;
+  color:#e0e0e0;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+.bg-canvas{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse at 20% 50%,rgba(255,0,222,.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(0,255,247,.06) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 80%,rgba(255,107,0,.05) 0%,transparent 50%),
+    #0a0a0f;
+}
+
+.scan-overlay{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,247,.015) 2px,rgba(0,255,247,.015) 4px);
+}
+.scan-beam{
+  position:fixed;left:0;width:100%;height:60px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,255,247,.04),transparent);
+  animation:scan-line 8s linear infinite;
+}
+
+.grid-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,0,222,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,247,.03) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+
+.content{position:relative;z-index:2}
+
+/* ── hero ── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+}
+.hero-badge{
+  display:inline-block;
+  padding:.4rem 1.2rem;border-radius:999px;
+  border:1px solid #ff00de;
+  color:#ff00de;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  animation:border-dance 4s linear infinite,pulse-glow 3s ease-in-out infinite;
+  margin-bottom:2rem;
+}
+.hero h1{
+  font-size:clamp(2.5rem,8vw,6rem);
+  font-weight:900;
+  letter-spacing:-.02em;
+  line-height:1;
+  background:linear-gradient(135deg,#ff00de,#00fff7,#ffe600,#ff6b00,#00ff88,#a855f7);
+  background-size:300% 300%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:bg-shift 6s ease infinite;
+}
+.hero h1 span{display:block;font-size:.35em;letter-spacing:.15em;
+  -webkit-text-fill-color:#888;margin-top:.5rem}
+.hero-tagline{
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  color:#aaa;margin-top:1.5rem;max-width:700px;line-height:1.6;
+}
+.hero-tagline em{
+  font-style:normal;
+  color:#00fff7;
+  text-shadow:0 0 10px rgba(0,255,247,.5);
+}
+.not-normal{
+  display:inline-block;
+  padding:.3rem 1rem;
+  border:1px dashed #ff6b00;
+  color:#ff6b00;
+  font-size:.75rem;
+  letter-spacing:.12em;
+  animation:border-dance 3s linear infinite,pulse-glow 2s ease-in-out infinite;
+  margin-top:1.5rem;
+}
+
+/* glitch title */
+.glitch-word{position:relative;display:inline-block}
+.glitch-word::before,.glitch-word::after{
+  content:attr(data-text);position:absolute;top:0;left:0;
+  width:100%;height:100%;
+}
+.glitch-word::before{
+  animation:glitch-clip 3s infinite linear alternate-reverse;
+  clip-path:polygon(0 0,100% 0,100% 45%,0 45%);
+  -webkit-text-fill-color:#ff00de;opacity:.8;
+}
+.glitch-word::after{
+  animation:glitch-clip 2s infinite linear alternate;
+  clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);
+  -webkit-text-fill-color:#00fff7;opacity:.8;
+}
+@keyframes glitch-clip{
+  0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,1px)}80%{transform:translate(1px,-2px)}100%{transform:translate(0)}
+}
+
+/* ── domain cards ── */
+.domains{padding:4rem 2rem 6rem;max-width:1200px;margin:0 auto}
+.domains h2{
+  text-align:center;font-size:1.6rem;margin-bottom:3rem;
+  color:#ff00de;text-shadow:0 0 20px rgba(255,0,222,.4);
+  animation:color-cycle 8s linear infinite;
+}
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
+.domain-card{
+  position:relative;
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+  padding:2rem;
+  overflow:hidden;
+  transition:all .4s;
+}
+.domain-card::before{
+  content:'';position:absolute;inset:-1px;border-radius:12px;
+  background:linear-gradient(135deg,var(--glow),transparent 60%);
+  opacity:0;transition:opacity .4s;z-index:-1;
+}
+.domain-card:hover{
+  border-color:var(--glow);
+  transform:translateY(-4px);
+  box-shadow:0 0 30px color-mix(in srgb,var(--glow) 20%,transparent);
+}
+.domain-card:hover::before{opacity:.06}
+.domain-icon{font-size:2.5rem;margin-bottom:1rem;animation:float 4s ease-in-out infinite}
+.domain-card h3{font-size:1.2rem;margin-bottom:.6rem;color:var(--glow);text-shadow:0 0 10px color-mix(in srgb,var(--glow) 40%,transparent)}
+.domain-card p{color:#999;font-size:.85rem;line-height:1.6;margin-bottom:1rem}
+.domain-card p em{font-style:normal;color:var(--glow)}
+.endpoint-list{list-style:none;font-size:.75rem}
+.endpoint-list li{
+  padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.04);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.endpoint-list li:last-child{border:none}
+.ep-name{color:var(--glow);font-family:'Courier New',monospace}
+.ep-price{
+  color:#ffe600;font-size:.7rem;
+  padding:.15rem .5rem;border-radius:4px;
+  background:rgba(255,230,0,.08);
+  border:1px solid rgba(255,230,0,.15);
+}
+
+/* ── how it works ── */
+.how{padding:4rem 2rem 6rem;max-width:900px;margin:0 auto;text-align:center}
+.how h2{font-size:1.6rem;margin-bottom:1rem;color:#00fff7;text-shadow:0 0 20px rgba(0,255,247,.3)}
+.how .subtitle{color:#888;margin-bottom:3rem;font-size:.95rem}
+.pipeline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0}
+.pipeline-step{
+  padding:1rem 1.5rem;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;
+  background:rgba(255,255,255,.02);
+  min-width:160px;
+  transition:all .3s;
+}
+.pipeline-step:hover{border-color:#a855f7;box-shadow:0 0 15px rgba(168,85,247,.2)}
+.pipeline-step .step-num{font-size:.65rem;color:#a855f7;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem}
+.pipeline-step .step-label{color:#e0e0e0;font-size:.9rem;font-weight:700}
+.pipeline-arrow{color:#ff00de;font-size:1.5rem;padding:0 .5rem;animation:pulse-glow 2s ease-in-out infinite}
+
+/* ── x402 section ── */
+.x402{padding:4rem 2rem 6rem;text-align:center}
+.x402-box{
+  max-width:700px;margin:0 auto;
+  border:1px solid rgba(255,230,0,.15);
+  border-radius:12px;
+  padding:2.5rem;
+  background:linear-gradient(135deg,rgba(255,230,0,.02),rgba(255,0,222,.02));
+  position:relative;overflow:hidden;
+}
+.x402-box::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg,transparent,rgba(255,230,0,.03),transparent,rgba(255,0,222,.03),transparent);
+  animation:spin 20s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.x402-box>*{position:relative;z-index:1}
+.x402-box h2{font-size:1.4rem;color:#ffe600;margin-bottom:1rem;text-shadow:0 0 15px rgba(255,230,0,.3)}
+.x402-box p{color:#aaa;font-size:.9rem;line-height:1.7;margin-bottom:1.5rem}
+.x402-box code{
+  display:inline-block;
+  background:rgba(0,255,247,.06);
+  border:1px solid rgba(0,255,247,.15);
+  padding:.2rem .6rem;border-radius:4px;
+  color:#00fff7;font-size:.8rem;
+}
+
+/* ── connect ── */
+.connect{padding:4rem 2rem 8rem;text-align:center;max-width:800px;margin:0 auto}
+.connect h2{font-size:1.6rem;color:#00ff88;margin-bottom:2rem;text-shadow:0 0 15px rgba(0,255,136,.3)}
+.link-row{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-bottom:2rem}
+.link-btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.7rem 1.5rem;border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.03);
+  color:#e0e0e0;text-decoration:none;
+  font-size:.85rem;font-family:'Courier New',monospace;
+  transition:all .3s;
+}
+.link-btn:hover{border-color:#00ff88;color:#00ff88;box-shadow:0 0 15px rgba(0,255,136,.15);transform:translateY(-2px)}
+.link-btn svg{width:18px;height:18px;fill:currentColor}
+
+/* ── footer ── */
+footer{
+  text-align:center;padding:2rem;
+  border-top:1px solid rgba(255,255,255,.04);
+  color:#555;font-size:.7rem;
+}
+footer a{color:#888;text-decoration:none}
+footer a:hover{color:#00fff7}
+
+/* ── particles ── */
+.particle{
+  position:fixed;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:1;
+  animation:float-particle linear infinite;
+  opacity:.4;
+}
+@keyframes float-particle{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:.4}
+  90%{opacity:.4}
+  100%{transform:translateY(-10vh) rotate(720deg);opacity:0}
+}
+
+/* ── responsive ── */
+@media(max-width:600px){
+  .domain-grid{grid-template-columns:1fr}
+  .pipeline{flex-direction:column}
+  .pipeline-arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-overlay"></div>
+<div class="scan-overlay"></div>
+<div class="scan-beam"></div>
+
+<div class="content">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">ForgeMesh Labs</div>
+    <h1>
+      <span class="glitch-word" data-text="ANOMALY">ANOMALY</span>
+      <span>TRACKER</span>
+    </h1>
+    <p class="hero-tagline">
+      Sequence anomaly detection across <em>blockchain</em>, <em>aviation</em>, and <em>creator ecosystems</em>.<br>
+      Powered by NASA-derived algorithms. Paid per call with USDC.
+    </p>
+    <div class="not-normal">&#9888; THIS IS NOT NORMAL DATA &#9888;</div>
+  </section>
+
+  <!-- DOMAINS -->
+  <section class="domains">
+    <h2>Three Domains. One Engine. Zero Normal.</h2>
+    <div class="domain-grid">
+
+      <div class="domain-card" style="--glow:#a855f7">
+        <div class="domain-icon" style="animation-delay:0s">&#9939;</div>
+        <h3>Blockchain &amp; DeFi</h3>
+        <p>Sequence mining on whale movements, token flows, NFT patterns, and DeFi protocol activity. Detects <em>stories</em> in on-chain data, not just numbers.</p>
+        <ul class="endpoint-list">
+          <li><span class="ep-name">POST /api/sequence-anomaly</span><span class="ep-price">$0.05</span></li>
+          <li><span class="ep-name">GET /api/sequence-anomaly/status</span><span class="ep-price">$0.01</span></li>
+          <li><span class="ep-name">GET /api/whale-alerts</span><span class="ep-price">$0.02</span></li>
+          <li><span class="ep-name">POST /api/token-scan</span><span class="ep-price">$0.03</span></li>
+          <li><span class="ep-name">POST /api/address-scan</span><span class="ep-price">$0.03</span></li>
+          <li><span class="ep-name">POST /api/nft-scan</span><span class="ep-price">$0.03</span></li>
+          <li><span class="ep-name">POST /api/defi-scan</span><span class="ep-price">$0.03</span></li>
+        </ul>
+      </div>
+
+      <div class="domain-card" style="--glow:#00fff7">
+        <div class="domain-icon" style="animation-delay:.5s">&#9992;</div>
+        <h3>Aviation</h3>
+        <p>Live OpenSky squawk code monitoring and flight pattern analysis. Emergency transponder codes and regional airspace anomalies surface before news does.</p>
+        <ul class="endpoint-list">
+          <li><span class="ep-name">GET /api/squawk-alerts</span><span class="ep-price">$0.02</span></li>
+          <li><span class="ep-name">POST /api/flight-scan</span><span class="ep-price">$0.03</span></li>
+        </ul>
+      </div>
+
+      <div class="domain-card" style="--glow:#00ff88">
+        <div class="domain-icon" style="animation-delay:1s">&#128142;</div>
+        <h3>Creator &amp; GitHub Signals</h3>
+        <p>Trending repo detection, maintainer activity spikes, and Claude feature tracking. See what's building momentum in the open-source ecosystem.</p>
+        <ul class="endpoint-list">
+          <li><span class="ep-name">GET /api/trending-signal</span><span class="ep-price">$0.02</span></li>
+          <li><span class="ep-name">POST /api/repo-scan</span><span class="ep-price">$0.03</span></li>
+          <li><span class="ep-name">POST /api/github-watch</span><span class="ep-price">$0.03</span></li>
+          <li><span class="ep-name">GET /api/claude-feature-watch</span><span class="ep-price">$0.02</span></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <h2>How It Works</h2>
+    <p class="subtitle">NASA algorithm ARC-16053-1 &mdash; SequenceMiner &mdash; adapted for real-world signal domains</p>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="step-num">Step 01</div>
+        <div class="step-label">Collect Events</div>
+      </div>
+      <span class="pipeline-arrow">&#10230;</span>
+      <div class="pipeline-step">
+        <div class="step-num">Step 02</div>
+        <div class="step-label">Mine Sequences</div>
+      </div>
+      <span class="pipeline-arrow">&#10230;</span>
+      <div class="pipeline-step">
+        <div class="step-num">Step 03</div>
+        <div class="step-label">Score Anomaly</div>
+      </div>
+      <span class="pipeline-arrow">&#10230;</span>
+      <div class="pipeline-step">
+        <div class="step-num">Step 04</div>
+        <div class="step-label">Ship Intelligence</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- X402 -->
+  <section class="x402">
+    <div class="x402-box">
+      <h2>x402 Micropayments</h2>
+      <p>
+        Every endpoint is pay-per-call using the <strong>x402 protocol</strong> &mdash; USDC on Base.
+        No API keys. No subscriptions. No accounts.<br>
+        Your agent pays, gets data, moves on.
+      </p>
+      <p style="margin-bottom:0">
+        <code>402 Payment Required</code> &#8594; pay &#8594; <code>200 OK</code>
+      </p>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="connect">
+    <h2>Connect</h2>
+    <div class="link-row">
+      <a href="https://www.npmjs.com/package/@forgemeshlabs/anomaly-mcp" target="_blank" rel="noopener" class="link-btn">
+        <svg viewBox="0 0 576 512"><path d="M288 288h-32v-64h32v64zm288-128v192H288v32H160v-32H0V160h576zM160 416V192h-32v192h32zm64 0V192h-32v192h32zm352 0V192H224v192h32v-160h64v160h96v-192h64v192h32z"/></svg>
+        MCP on npm
+      </a>
+      <a href="https://forgemesh.io" target="_blank" rel="noopener" class="link-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        ForgeMesh Labs
+      </a>
+      <a href="https://anomaly.forgemesh.io/openapi.json" target="_blank" class="link-btn">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15h8v2H8v-2zm0-4h8v2H8v-2z"/></svg>
+        OpenAPI Spec
+      </a>
+      <a href="https://anomaly.forgemesh.io/.well-known/x402.json" target="_blank" class="link-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-11v6h2v-6h-2zm0-4v2h2V7h-2z"/></svg>
+        x402 Discovery
+      </a>
+      <a href="https://anomaly.forgemesh.io/llms.txt" target="_blank" class="link-btn">
+        <svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
+        llms.txt
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <a href="https://forgemesh.io">ForgeMesh Labs</a> &middot; anomaly.forgemesh.io
+</footer>
+
+<!-- floating particles -->
+<script>
+(function(){
+  const colors=['#ff00de','#00fff7','#ffe600','#00ff88','#a855f7','#ff6b00'];
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=p.style.height=(1+Math.random()*3)+'px';
+    p.style.animationDuration=(12+Math.random()*20)+'s';
+    p.style.animationDelay=(-Math.random()*20)+'s';
+    document.body.appendChild(p);
+  }
+})();
+</script>
+
+</body>
+</html>
