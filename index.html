@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ForgeMesh Anomaly Tracker — Sequence Anomaly Detection</title>
-<meta name="description" content="Multi-domain sequence anomaly detection powered by NASA-derived algorithms. Blockchain, aviation, and creator signal intelligence via x402 micropayments.">
+<title>ForgeMesh Anomaly Tracker — Real-Time Sequence Anomaly Detection</title>
+<meta name="description" content="Real-time anomaly detection: 5-second mempool scanning, stablecoin depeg monitoring, blockchain sequence analysis, aviation squawk alerts, and GitHub signal intelligence. NASA-derived algorithms. x402 micropayments.">
 <meta name="author" content="ForgeMesh Labs">
-<meta name="keywords" content="anomaly detection,sequence mining,blockchain analytics,aviation squawk,creator signals,x402,MCP,agent commerce,NASA algorithms">
+<meta name="keywords" content="anomaly detection,mempool scanner,depeg monitor,sequence mining,blockchain analytics,aviation squawk,creator signals,x402,MCP,agent commerce,NASA algorithms,real-time,bot polling">
 <meta property="og:title" content="ForgeMesh Anomaly Tracker">
-<meta property="og:description" content="Not your average data. Sequence anomaly detection across blockchain, aviation, and creator ecosystems.">
+<meta property="og:description" content="Not your average data. Real-time mempool scanning every 5 seconds. Stablecoin depeg detection. Sequence anomaly intelligence across blockchain, aviation, and creator ecosystems.">
 <meta property="og:url" content="https://anomaly.forgemesh.io">
 <meta property="og:type" content="website">
 <link rel="icon" href="https://anomaly.forgemesh.io/favicon.ico">
@@ -22,6 +22,9 @@
 @keyframes border-dance{0%{border-color:#ff00de}25%{border-color:#00fff7}50%{border-color:#ffe600}75%{border-color:#00ff88}100%{border-color:#ff00de}}
 @keyframes bg-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes flicker{0%,100%{opacity:1}50%{opacity:.85}52%{opacity:1}80%{opacity:.9}82%{opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.5);opacity:0}}
+@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
 html{scroll-behavior:smooth}
 body{
@@ -40,7 +43,6 @@ body{
     radial-gradient(ellipse at 50% 80%,rgba(255,107,0,.05) 0%,transparent 50%),
     #0a0a0f;
 }
-
 .scan-overlay{
   position:fixed;inset:0;z-index:1;pointer-events:none;
   background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,247,.015) 2px,rgba(0,255,247,.015) 4px);
@@ -50,7 +52,6 @@ body{
   background:linear-gradient(180deg,transparent,rgba(0,255,247,.04),transparent);
   animation:scan-line 8s linear infinite;
 }
-
 .grid-overlay{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background-image:
@@ -85,55 +86,134 @@ body{
   -webkit-text-fill-color:transparent;
   animation:bg-shift 6s ease infinite;
 }
-.hero h1 span{display:block;font-size:.35em;letter-spacing:.15em;
-  -webkit-text-fill-color:#888;margin-top:.5rem}
+.hero h1 span{display:block;font-size:.35em;letter-spacing:.15em;-webkit-text-fill-color:#888;margin-top:.5rem}
 .hero-tagline{
   font-size:clamp(1rem,2.5vw,1.4rem);
-  color:#aaa;margin-top:1.5rem;max-width:700px;line-height:1.6;
+  color:#aaa;margin-top:1.5rem;max-width:750px;line-height:1.6;
 }
-.hero-tagline em{
-  font-style:normal;
-  color:#00fff7;
-  text-shadow:0 0 10px rgba(0,255,247,.5);
-}
+.hero-tagline em{font-style:normal;color:#00fff7;text-shadow:0 0 10px rgba(0,255,247,.5)}
 .not-normal{
-  display:inline-block;
-  padding:.3rem 1rem;
-  border:1px dashed #ff6b00;
-  color:#ff6b00;
-  font-size:.75rem;
-  letter-spacing:.12em;
+  display:inline-block;padding:.3rem 1rem;
+  border:1px dashed #ff6b00;color:#ff6b00;
+  font-size:.75rem;letter-spacing:.12em;
   animation:border-dance 3s linear infinite,pulse-glow 2s ease-in-out infinite;
   margin-top:1.5rem;
 }
-
-/* glitch title */
 .glitch-word{position:relative;display:inline-block}
-.glitch-word::before,.glitch-word::after{
-  content:attr(data-text);position:absolute;top:0;left:0;
-  width:100%;height:100%;
+.glitch-word::before,.glitch-word::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+.glitch-word::before{animation:glitch-clip 3s infinite linear alternate-reverse;clip-path:polygon(0 0,100% 0,100% 45%,0 45%);-webkit-text-fill-color:#ff00de;opacity:.8}
+.glitch-word::after{animation:glitch-clip 2s infinite linear alternate;clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);-webkit-text-fill-color:#00fff7;opacity:.8}
+@keyframes glitch-clip{0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,1px)}80%{transform:translate(1px,-2px)}100%{transform:translate(0)}}
+
+/* ── live ticker bar ── */
+.ticker-bar{
+  width:100%;overflow:hidden;
+  border-top:1px solid rgba(255,0,222,.15);
+  border-bottom:1px solid rgba(255,0,222,.15);
+  background:rgba(0,0,0,.4);
+  padding:.6rem 0;
+  margin-top:3rem;
 }
-.glitch-word::before{
-  animation:glitch-clip 3s infinite linear alternate-reverse;
-  clip-path:polygon(0 0,100% 0,100% 45%,0 45%);
-  -webkit-text-fill-color:#ff00de;opacity:.8;
+.ticker-track{
+  display:flex;gap:3rem;
+  animation:ticker-scroll 30s linear infinite;
+  width:max-content;
 }
-.glitch-word::after{
-  animation:glitch-clip 2s infinite linear alternate;
-  clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);
-  -webkit-text-fill-color:#00fff7;opacity:.8;
+.ticker-item{
+  white-space:nowrap;font-size:.75rem;letter-spacing:.05em;
+  display:flex;align-items:center;gap:.5rem;
 }
-@keyframes glitch-clip{
-  0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,1px)}80%{transform:translate(1px,-2px)}100%{transform:translate(0)}
+.ticker-item .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#00ff88;
+  box-shadow:0 0 8px #00ff88,0 0 16px rgba(0,255,136,.3);
+  animation:blink 1.5s ease-in-out infinite;
+}
+.ticker-item .dot.fast{animation-duration:.8s;background:#ff00de;box-shadow:0 0 8px #ff00de,0 0 16px rgba(255,0,222,.3)}
+.ticker-item .label{color:#888}
+.ticker-item .value{color:#00fff7;font-weight:700}
+
+/* ── REAL-TIME hero section ── */
+.realtime{padding:4rem 2rem 5rem;max-width:1100px;margin:0 auto}
+.realtime h2{
+  text-align:center;font-size:1.8rem;margin-bottom:.8rem;
+  color:#ff00de;text-shadow:0 0 30px rgba(255,0,222,.5);
+}
+.realtime .section-sub{text-align:center;color:#888;margin-bottom:3rem;font-size:.95rem}
+.realtime .section-sub em{font-style:normal;color:#ffe600;text-shadow:0 0 8px rgba(255,230,0,.3)}
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2rem}
+.rt-card{
+  position:relative;
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--glow);
+  border-radius:16px;
+  padding:2rem 2rem 1.5rem;
+  overflow:hidden;
+  box-shadow:0 0 25px color-mix(in srgb,var(--glow) 15%,transparent),inset 0 0 40px color-mix(in srgb,var(--glow) 5%,transparent);
+  transition:all .4s;
+}
+.rt-card:hover{
+  transform:translateY(-4px) scale(1.01);
+  box-shadow:0 0 50px color-mix(in srgb,var(--glow) 25%,transparent),inset 0 0 60px color-mix(in srgb,var(--glow) 8%,transparent);
+}
+.rt-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--glow),transparent);
+  animation:pulse-glow 2s ease-in-out infinite;
+}
+.rt-live{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--glow);margin-bottom:1rem;
+}
+.rt-live .pulse{
+  position:relative;width:10px;height:10px;
+}
+.rt-live .pulse::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:var(--glow);
+  box-shadow:0 0 10px var(--glow);
+}
+.rt-live .pulse::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--glow);
+  animation:pulse-ring 1.5s ease-out infinite;
+}
+.rt-card h3{font-size:1.4rem;color:#fff;margin-bottom:.5rem}
+.rt-card .rt-endpoint{
+  font-size:.8rem;color:var(--glow);
+  background:rgba(0,0,0,.3);
+  display:inline-block;padding:.3rem .7rem;border-radius:4px;
+  margin-bottom:1rem;
+  border:1px solid color-mix(in srgb,var(--glow) 20%,transparent);
+}
+.rt-card p{color:#aaa;font-size:.85rem;line-height:1.7;margin-bottom:1rem}
+.rt-card p strong{color:#fff}
+.rt-stats{
+  display:flex;gap:1.5rem;flex-wrap:wrap;
+  padding-top:1rem;border-top:1px solid rgba(255,255,255,.06);
+}
+.rt-stat{text-align:center}
+.rt-stat .stat-value{
+  font-size:1.4rem;font-weight:900;color:var(--glow);
+  text-shadow:0 0 12px color-mix(in srgb,var(--glow) 50%,transparent);
+}
+.rt-stat .stat-label{font-size:.6rem;color:#888;letter-spacing:.1em;text-transform:uppercase;margin-top:.2rem}
+.rt-card .rt-pitch{
+  margin-top:1rem;padding:.6rem 1rem;
+  border-radius:8px;
+  background:rgba(255,230,0,.04);
+  border:1px solid rgba(255,230,0,.12);
+  font-size:.75rem;color:#ffe600;line-height:1.5;
 }
 
 /* ── domain cards ── */
 .domains{padding:4rem 2rem 6rem;max-width:1200px;margin:0 auto}
 .domains h2{
-  text-align:center;font-size:1.6rem;margin-bottom:3rem;
-  color:#ff00de;text-shadow:0 0 20px rgba(255,0,222,.4);
-  animation:color-cycle 8s linear infinite;
+  text-align:center;font-size:1.6rem;margin-bottom:.5rem;
+  color:#a855f7;text-shadow:0 0 20px rgba(168,85,247,.4);
 }
+.domains .section-sub{text-align:center;color:#888;margin-bottom:3rem;font-size:.9rem}
 .domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
 .domain-card{
   position:relative;
@@ -144,17 +224,11 @@ body{
   overflow:hidden;
   transition:all .4s;
 }
-.domain-card::before{
-  content:'';position:absolute;inset:-1px;border-radius:12px;
-  background:linear-gradient(135deg,var(--glow),transparent 60%);
-  opacity:0;transition:opacity .4s;z-index:-1;
-}
 .domain-card:hover{
   border-color:var(--glow);
   transform:translateY(-4px);
   box-shadow:0 0 30px color-mix(in srgb,var(--glow) 20%,transparent);
 }
-.domain-card:hover::before{opacity:.06}
 .domain-icon{font-size:2.5rem;margin-bottom:1rem;animation:float 4s ease-in-out infinite}
 .domain-card h3{font-size:1.2rem;margin-bottom:.6rem;color:var(--glow);text-shadow:0 0 10px color-mix(in srgb,var(--glow) 40%,transparent)}
 .domain-card p{color:#999;font-size:.85rem;line-height:1.6;margin-bottom:1rem}
@@ -190,6 +264,19 @@ body{
 .pipeline-step .step-num{font-size:.65rem;color:#a855f7;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem}
 .pipeline-step .step-label{color:#e0e0e0;font-size:.9rem;font-weight:700}
 .pipeline-arrow{color:#ff00de;font-size:1.5rem;padding:0 .5rem;animation:pulse-glow 2s ease-in-out infinite}
+
+/* ── bot math ── */
+.bot-math{padding:2rem 2rem 6rem;max-width:800px;margin:0 auto;text-align:center}
+.bot-math h2{font-size:1.4rem;color:#ffe600;margin-bottom:2rem;text-shadow:0 0 15px rgba(255,230,0,.3)}
+.math-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
+.math-card{
+  padding:1.5rem;border-radius:10px;
+  border:1px solid rgba(255,230,0,.1);
+  background:rgba(255,230,0,.02);
+}
+.math-card .scenario{font-size:.7rem;color:#888;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+.math-card .amount{font-size:1.8rem;font-weight:900;color:#ffe600;text-shadow:0 0 15px rgba(255,230,0,.4)}
+.math-card .detail{font-size:.7rem;color:#aaa;margin-top:.4rem;line-height:1.4}
 
 /* ── x402 section ── */
 .x402{padding:4rem 2rem 6rem;text-align:center}
@@ -234,7 +321,6 @@ body{
 .link-btn:hover{border-color:#00ff88;color:#00ff88;box-shadow:0 0 15px rgba(0,255,136,.15);transform:translateY(-2px)}
 .link-btn svg{width:18px;height:18px;fill:currentColor}
 
-/* ── footer ── */
 footer{
   text-align:center;padding:2rem;
   border-top:1px solid rgba(255,255,255,.04);
@@ -243,24 +329,22 @@ footer{
 footer a{color:#888;text-decoration:none}
 footer a:hover{color:#00fff7}
 
-/* ── particles ── */
 .particle{
   position:fixed;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:1;
-  animation:float-particle linear infinite;
-  opacity:.4;
+  animation:float-particle linear infinite;opacity:.4;
 }
 @keyframes float-particle{
   0%{transform:translateY(100vh) rotate(0deg);opacity:0}
-  10%{opacity:.4}
-  90%{opacity:.4}
+  10%{opacity:.4}90%{opacity:.4}
   100%{transform:translateY(-10vh) rotate(720deg);opacity:0}
 }
 
-/* ── responsive ── */
 @media(max-width:600px){
-  .domain-grid{grid-template-columns:1fr}
+  .domain-grid,.rt-grid{grid-template-columns:1fr}
   .pipeline{flex-direction:column}
   .pipeline-arrow{transform:rotate(90deg)}
+  .math-grid{grid-template-columns:1fr}
+  .rt-stats{justify-content:center}
 }
 </style>
 </head>
@@ -281,15 +365,85 @@ footer a:hover{color:#00fff7}
       <span>TRACKER</span>
     </h1>
     <p class="hero-tagline">
-      Sequence anomaly detection across <em>blockchain</em>, <em>aviation</em>, and <em>creator ecosystems</em>.<br>
-      Powered by NASA-derived algorithms. Paid per call with USDC.
+      Real-time anomaly detection across <em>blockchain</em>, <em>aviation</em>, and <em>creator ecosystems</em>.<br>
+      NASA-derived sequence mining. 15 endpoints. Pay-per-call in USDC.
     </p>
     <div class="not-normal">&#9888; THIS IS NOT NORMAL DATA &#9888;</div>
+
+    <!-- live ticker -->
+    <div class="ticker-bar">
+      <div class="ticker-track" id="ticker">
+        <div class="ticker-item"><span class="dot fast"></span><span class="label">MEMPOOL</span><span class="value">every 5s</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">DEPEG</span><span class="value">every 60s</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">SQUAWK</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">WHALE</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">NFT</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">DEFI</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">GITHUB</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot fast"></span><span class="label">MEMPOOL</span><span class="value">every 5s</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">DEPEG</span><span class="value">every 60s</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">SQUAWK</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">WHALE</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">NFT</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">DEFI</span><span class="value">live</span></div>
+        <div class="ticker-item"><span class="dot"></span><span class="label">GITHUB</span><span class="value">live</span></div>
+      </div>
+    </div>
   </section>
 
-  <!-- DOMAINS -->
+  <!-- REAL-TIME FEEDS — THE STARS -->
+  <section class="realtime">
+    <h2>Real-Time Feeds</h2>
+    <p class="section-sub">Built for bots. Poll every <em>5 seconds</em>. $0.01 per call. Always fresh.</p>
+    <div class="rt-grid">
+
+      <div class="rt-card" style="--glow:#ff00de">
+        <div class="rt-live"><span class="pulse"></span> LIVE &mdash; 5 SECOND POLLING</div>
+        <h3>Mempool Anomaly Scanner</h3>
+        <div class="rt-endpoint">GET /api/mempool-anomaly</div>
+        <p>
+          Watches the <strong>pending transaction pool</strong> in real time. Gas spikes, DEX router floods,
+          contract deploy bursts, whale pending transactions, MEV bot signals, priority fee wars.
+          Scored and classified before the block even confirms.
+        </p>
+        <div class="rt-stats">
+          <div class="rt-stat"><div class="stat-value">5s</div><div class="stat-label">Poll Interval</div></div>
+          <div class="rt-stat"><div class="stat-value">$0.01</div><div class="stat-label">Per Call</div></div>
+          <div class="rt-stat"><div class="stat-value">ETH + Base</div><div class="stat-label">Chains</div></div>
+        </div>
+        <div class="rt-pitch">
+          Your bot sees what's about to happen &mdash; before it hits the chain.
+          Gas wars, MEV surges, whale queues. Every 5 seconds.
+        </div>
+      </div>
+
+      <div class="rt-card" style="--glow:#00fff7">
+        <div class="rt-live"><span class="pulse"></span> LIVE &mdash; 60 SECOND POLLING</div>
+        <h3>Stablecoin Depeg Monitor</h3>
+        <div class="rt-endpoint">GET /api/depeg-monitor</div>
+        <p>
+          Tracks <strong>USDC, USDT, and DAI</strong> peg deviation across Ethereum, Base, and Arbitrum.
+          Micro-deviations from $1.00, inter-stable spread analysis, per-chain price deltas.
+          Catches the tremor before the earthquake.
+        </p>
+        <div class="rt-stats">
+          <div class="rt-stat"><div class="stat-value">60s</div><div class="stat-label">Poll Interval</div></div>
+          <div class="rt-stat"><div class="stat-value">$0.01</div><div class="stat-label">Per Call</div></div>
+          <div class="rt-stat"><div class="stat-value">3 Stables</div><div class="stat-label">Monitored</div></div>
+        </div>
+        <div class="rt-pitch">
+          The last depeg wiped billions. Your bot can watch for the next one at $0.01/minute.
+          That's $14/month for 24/7 stablecoin insurance intelligence.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DOMAIN CARDS -->
   <section class="domains">
-    <h2>Three Domains. One Engine. Zero Normal.</h2>
+    <h2>Deep-Scan Endpoints</h2>
+    <p class="section-sub">On-demand analysis when your agent needs to go deeper</p>
     <div class="domain-grid">
 
       <div class="domain-card" style="--glow:#a855f7">
@@ -329,6 +483,28 @@ footer a:hover{color:#00fff7}
         </ul>
       </div>
 
+    </div>
+  </section>
+
+  <!-- BOT REVENUE MATH -->
+  <section class="bot-math">
+    <h2>The Math Your Bot Already Did</h2>
+    <div class="math-grid">
+      <div class="math-card">
+        <div class="scenario">1 bot &middot; mempool &middot; 5s</div>
+        <div class="amount">$172/mo</div>
+        <div class="detail">17,280 calls/day<br>pre-block intelligence</div>
+      </div>
+      <div class="math-card">
+        <div class="scenario">1 bot &middot; depeg &middot; 60s</div>
+        <div class="amount">$14/mo</div>
+        <div class="detail">1,440 calls/day<br>24/7 peg surveillance</div>
+      </div>
+      <div class="math-card">
+        <div class="scenario">10 bots &middot; mempool</div>
+        <div class="amount">$1,720/mo</div>
+        <div class="detail">172,800 calls/day<br>fleet-scale coverage</div>
+      </div>
     </div>
   </section>
 
@@ -407,12 +583,11 @@ footer a:hover{color:#00fff7}
   <a href="https://forgemesh.io">ForgeMesh Labs</a> &middot; anomaly.forgemesh.io
 </footer>
 
-<!-- floating particles -->
 <script>
 (function(){
-  const colors=['#ff00de','#00fff7','#ffe600','#00ff88','#a855f7','#ff6b00'];
-  for(let i=0;i<40;i++){
-    const p=document.createElement('div');
+  var colors=['#ff00de','#00fff7','#ffe600','#00ff88','#a855f7','#ff6b00'];
+  for(var i=0;i<40;i++){
+    var p=document.createElement('div');
     p.className='particle';
     p.style.left=Math.random()*100+'%';
     p.style.background=colors[Math.floor(Math.random()*colors.length)];
