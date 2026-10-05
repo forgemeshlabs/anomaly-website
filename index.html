@@ -11,7 +11,8 @@
 <meta property="og:description" content="Not your average data. Real-time mempool scanning every 5 seconds. Stablecoin depeg detection. Sequence anomaly intelligence across blockchain, aviation, and creator ecosystems.">
 <meta property="og:url" content="https://anomaly.forgemesh.io">
 <meta property="og:type" content="website">
-<link rel="icon" href="https://anomaly.forgemesh.io/favicon.ico">
+<link rel="icon" type="image/png" href="https://anomaly.forgemesh.io/favicon.png?v=forgemesh-black-20260626">
+<link rel="shortcut icon" href="https://anomaly.forgemesh.io/favicon.ico">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 @keyframes glitch{0%{text-shadow:2px 0 #ff00de,-2px 0 #00fff7}25%{text-shadow:-2px -1px #ff00de,2px 1px #00fff7}50%{text-shadow:1px 2px #ff00de,-1px -2px #00fff7}75%{text-shadow:-1px 0 #00fff7,1px 0 #ff00de}100%{text-shadow:2px 0 #ff00de,-2px 0 #00fff7}}
@@ -60,6 +61,33 @@ body{
   background-size:60px 60px;
 }
 
+/* ── searchlights ── */
+.searchlight{
+  position:fixed;z-index:0;pointer-events:none;
+  bottom:0;width:0;height:0;
+  border-left:120px solid transparent;
+  border-right:120px solid transparent;
+  border-bottom:150vh solid rgba(255,255,255,.03);
+  transform-origin:bottom center;
+  filter:blur(30px);
+}
+.searchlight-1{
+  left:15%;
+  animation:sweep1 8s ease-in-out infinite;
+}
+.searchlight-2{
+  right:15%;
+  animation:sweep2 10s ease-in-out infinite;
+}
+@keyframes sweep1{
+  0%,100%{transform:rotate(-25deg)}
+  50%{transform:rotate(15deg)}
+}
+@keyframes sweep2{
+  0%,100%{transform:rotate(20deg)}
+  50%{transform:rotate(-20deg)}
+}
+
 .content{position:relative;z-index:2}
 
 /* ── hero ── */
@@ -92,18 +120,30 @@ body{
   color:#aaa;margin-top:1.5rem;max-width:750px;line-height:1.6;
 }
 .hero-tagline em{font-style:normal;color:#00fff7;text-shadow:0 0 10px rgba(0,255,247,.5)}
+.zero-friction{
+  margin-top:2rem;
+  font-size:clamp(1.1rem,3vw,1.6rem);
+  font-weight:900;
+  letter-spacing:.08em;
+  background:linear-gradient(90deg,#ffe600,#ff6b00,#ff00de,#00fff7);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:bg-shift 4s ease infinite;
+  text-shadow:none;
+}
 .not-normal{
   display:inline-block;padding:.3rem 1rem;
   border:1px dashed #ff6b00;color:#ff6b00;
   font-size:.75rem;letter-spacing:.12em;
   animation:border-dance 3s linear infinite,pulse-glow 2s ease-in-out infinite;
-  margin-top:1.5rem;
+  margin-top:.8rem;
 }
 .glitch-word{position:relative;display:inline-block}
 .glitch-word::before,.glitch-word::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
 .glitch-word::before{animation:glitch-clip 3s infinite linear alternate-reverse;clip-path:polygon(0 0,100% 0,100% 45%,0 45%);-webkit-text-fill-color:#ff00de;opacity:.8}
 .glitch-word::after{animation:glitch-clip 2s infinite linear alternate;clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);-webkit-text-fill-color:#00fff7;opacity:.8}
-@keyframes glitch-clip{0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,1px)}80%{transform:translate(1px,-2px)}100%{transform:translate(0)}}
+@keyframes glitch-clip{0%{transform:translate(0)}20%{transform:translate(-2px,2px)}40%{transform:translate(2px,-1px)}40%{transform:translate(-1px,1px)}60%{transform:translate(1px,-2px)}100%{transform:translate(0)}}
 
 /* ── live ticker bar ── */
 .ticker-bar{
@@ -134,12 +174,12 @@ body{
 .ticker-item .value{color:#00fff7;font-weight:700}
 
 /* ── REAL-TIME hero section ── */
-.realtime{padding:4rem 2rem 5rem;max-width:1100px;margin:0 auto}
+.realtime{padding:2rem 2rem 2.5rem;max-width:1100px;margin:0 auto}
 .realtime h2{
   text-align:center;font-size:1.8rem;margin-bottom:.8rem;
   color:#ff00de;text-shadow:0 0 30px rgba(255,0,222,.5);
 }
-.realtime .section-sub{text-align:center;color:#888;margin-bottom:3rem;font-size:.95rem}
+.realtime .section-sub{text-align:center;color:#888;margin-bottom:1.5rem;font-size:.95rem}
 .realtime .section-sub em{font-style:normal;color:#ffe600;text-shadow:0 0 8px rgba(255,230,0,.3)}
 .rt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2rem}
 .rt-card{
@@ -208,12 +248,12 @@ body{
 }
 
 /* ── domain cards ── */
-.domains{padding:4rem 2rem 6rem;max-width:1200px;margin:0 auto}
+.domains{padding:2rem 2rem 2.5rem;max-width:1200px;margin:0 auto}
 .domains h2{
   text-align:center;font-size:1.6rem;margin-bottom:.5rem;
   color:#a855f7;text-shadow:0 0 20px rgba(168,85,247,.4);
 }
-.domains .section-sub{text-align:center;color:#888;margin-bottom:3rem;font-size:.9rem}
+.domains .section-sub{text-align:center;color:#888;margin-bottom:1.5rem;font-size:.9rem}
 .domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
 .domain-card{
   position:relative;
@@ -248,9 +288,9 @@ body{
 }
 
 /* ── how it works ── */
-.how{padding:4rem 2rem 6rem;max-width:900px;margin:0 auto;text-align:center}
+.how{padding:2rem 2rem 2.5rem;max-width:900px;margin:0 auto;text-align:center}
 .how h2{font-size:1.6rem;margin-bottom:1rem;color:#00fff7;text-shadow:0 0 20px rgba(0,255,247,.3)}
-.how .subtitle{color:#888;margin-bottom:3rem;font-size:.95rem}
+.how .subtitle{color:#888;margin-bottom:1.5rem;font-size:.95rem}
 .pipeline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0}
 .pipeline-step{
   padding:1rem 1.5rem;
@@ -265,21 +305,8 @@ body{
 .pipeline-step .step-label{color:#e0e0e0;font-size:.9rem;font-weight:700}
 .pipeline-arrow{color:#ff00de;font-size:1.5rem;padding:0 .5rem;animation:pulse-glow 2s ease-in-out infinite}
 
-/* ── bot math ── */
-.bot-math{padding:2rem 2rem 6rem;max-width:800px;margin:0 auto;text-align:center}
-.bot-math h2{font-size:1.4rem;color:#ffe600;margin-bottom:2rem;text-shadow:0 0 15px rgba(255,230,0,.3)}
-.math-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
-.math-card{
-  padding:1.5rem;border-radius:10px;
-  border:1px solid rgba(255,230,0,.1);
-  background:rgba(255,230,0,.02);
-}
-.math-card .scenario{font-size:.7rem;color:#888;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
-.math-card .amount{font-size:1.8rem;font-weight:900;color:#ffe600;text-shadow:0 0 15px rgba(255,230,0,.4)}
-.math-card .detail{font-size:.7rem;color:#aaa;margin-top:.4rem;line-height:1.4}
-
 /* ── x402 section ── */
-.x402{padding:4rem 2rem 6rem;text-align:center}
+.x402{padding:2rem 2rem 2.5rem;text-align:center}
 .x402-box{
   max-width:700px;margin:0 auto;
   border:1px solid rgba(255,230,0,.15);
@@ -306,7 +333,7 @@ body{
 }
 
 /* ── connect ── */
-.connect{padding:4rem 2rem 8rem;text-align:center;max-width:800px;margin:0 auto}
+.connect{padding:2rem 2rem 3rem;text-align:center;max-width:800px;margin:0 auto}
 .connect h2{font-size:1.6rem;color:#00ff88;margin-bottom:2rem;text-shadow:0 0 15px rgba(0,255,136,.3)}
 .link-row{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-bottom:2rem}
 .link-btn{
@@ -351,6 +378,9 @@ footer a:hover{color:#00fff7}
 <body>
 
 <div class="bg-canvas"></div>
+<canvas id="wash" style="position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.25"></canvas>
+<div class="searchlight searchlight-1"></div>
+<div class="searchlight searchlight-2"></div>
 <div class="grid-overlay"></div>
 <div class="scan-overlay"></div>
 <div class="scan-beam"></div>
@@ -368,6 +398,7 @@ footer a:hover{color:#00fff7}
       Real-time anomaly detection across <em>blockchain</em>, <em>aviation</em>, and <em>creator ecosystems</em>.<br>
       NASA-derived sequence mining. 15 endpoints. Pay-per-call in USDC.
     </p>
+    <div class="zero-friction">No API keys. No subscriptions. No accounts.</div>
     <div class="not-normal">&#9888; THIS IS NOT NORMAL DATA &#9888;</div>
 
     <!-- live ticker -->
@@ -486,32 +517,10 @@ footer a:hover{color:#00fff7}
     </div>
   </section>
 
-  <!-- BOT REVENUE MATH -->
-  <section class="bot-math">
-    <h2>The Math Your Bot Already Did</h2>
-    <div class="math-grid">
-      <div class="math-card">
-        <div class="scenario">1 bot &middot; mempool &middot; 5s</div>
-        <div class="amount">$172/mo</div>
-        <div class="detail">17,280 calls/day<br>pre-block intelligence</div>
-      </div>
-      <div class="math-card">
-        <div class="scenario">1 bot &middot; depeg &middot; 60s</div>
-        <div class="amount">$14/mo</div>
-        <div class="detail">1,440 calls/day<br>24/7 peg surveillance</div>
-      </div>
-      <div class="math-card">
-        <div class="scenario">10 bots &middot; mempool</div>
-        <div class="amount">$1,720/mo</div>
-        <div class="detail">172,800 calls/day<br>fleet-scale coverage</div>
-      </div>
-    </div>
-  </section>
-
   <!-- HOW IT WORKS -->
   <section class="how">
     <h2>How It Works</h2>
-    <p class="subtitle">NASA algorithm ARC-16053-1 &mdash; SequenceMiner &mdash; adapted for real-world signal domains</p>
+    <p class="subtitle">NASA-derived SequenceMiner algorithm adapted for real-world signal domains</p>
     <div class="pipeline">
       <div class="pipeline-step">
         <div class="step-num">Step 01</div>
@@ -596,6 +605,43 @@ footer a:hover{color:#00fff7}
     p.style.animationDelay=(-Math.random()*20)+'s';
     document.body.appendChild(p);
   }
+})();
+
+(function(){
+  var c=document.getElementById('wash'),ctx=c.getContext('2d');
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
+  window.addEventListener('resize',resize);resize();
+  var blobs=[];
+  for(var i=0;i<5;i++){
+    blobs.push({
+      x:Math.random()*c.width,
+      y:Math.random()*c.height,
+      vx:(Math.random()-.5)*.4,
+      vy:(Math.random()-.5)*.4,
+      r:200+Math.random()*300,
+      hue:i*72
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<blobs.length;i++){
+      var b=blobs[i];
+      b.x+=b.vx;b.y+=b.vy;
+      if(b.x<-b.r)b.x=c.width+b.r;
+      if(b.x>c.width+b.r)b.x=-b.r;
+      if(b.y<-b.r)b.y=c.height+b.r;
+      if(b.y>c.height+b.r)b.y=-b.r;
+      b.hue=(b.hue+.15)%360;
+      var g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+      g.addColorStop(0,'hsla('+b.hue+',100%,50%,.6)');
+      g.addColorStop(.5,'hsla('+((b.hue+60)%360)+',100%,50%,.2)');
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;
+      ctx.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
 })();
 </script>
 
